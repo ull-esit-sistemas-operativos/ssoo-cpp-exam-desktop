@@ -40,8 +40,8 @@ estandar = "c++23"
 nombre = "examen-cpp"
 
 [espacio]
-# Alternativa a preparar.sh: un solo tar que se descomprime en ~ y deja la carpeta con
-# la documentación y su espacio de trabajo (~/<carpeta>/<carpeta>.code-workspace) y el
-# script `code` en ~/.local/bin. Otro nombre que «examen» para distinguirla.
+# Alternativa a preparar.sh: un tar con la carpeta <carpeta>/, que lleva la documentación,
+# el espacio de trabajo <carpeta>.code-workspace y el script `code` que lo abre.
+# Otro nombre que «examen» para distinguirla.
 carpeta = "prueba"
 paquete = "prueba-cpp"

@@ -1,16 +1,13 @@
 #!/usr/bin/env bash
 # Abre VS Code en el espacio de trabajo de la prueba.
 #
-# Va en ~/.local/bin (antes que VS Code en el PATH de Ubuntu), así que `code` y
-# `code main.cpp` abren siempre la prueba con su configuración.
+# Va dentro de la carpeta @CARPETA@/, junto a @CARPETA@.code-workspace, y se ejecuta
+# desde ella (./code) o con su ruta (~/@CARPETA@/code):
 #
-#   code                  abre el espacio de trabajo
-#   code archivo.cpp ...  abre el espacio de trabajo y esos archivos en él
-#   code --opción ...     cualquier otra orden (--version, --list-extensions...)
-#                         pasa tal cual al VS Code real
-#
-# Dónde busca el espacio de trabajo: $PRUEBA_WORKSPACE si está definida; si no,
-# @CARPETA@/@CARPETA@.code-workspace en ~, en ~/Escritorio o en ~/Desktop.
+#   ./code                  abre el espacio de trabajo
+#   ./code archivo.cpp ...  abre el espacio de trabajo y esos archivos en él
+#   ./code --opción ...     cualquier otra orden (--version, --list-extensions...)
+#                           pasa tal cual a VS Code
 
 set -euo pipefail
 
@@ -31,15 +28,8 @@ if [[ ${1:-} == -* ]]; then
     exec "$real" "$@"
 fi
 
-nombre=@CARPETA@
-ws="${PRUEBA_WORKSPACE:-}"
-if [[ -z $ws ]]; then
-    escritorio="$(xdg-user-dir DESKTOP 2>/dev/null || true)"
-    for d in "$HOME" "$escritorio" "$HOME/Escritorio" "$HOME/Desktop"; do
-        [[ -n $d && -f $d/$nombre/$nombre.code-workspace ]] && { ws=$d/$nombre/$nombre.code-workspace; break; }
-    done
-fi
-[[ -f ${ws:-} ]] || { echo "code: no encuentro $nombre.code-workspace (define PRUEBA_WORKSPACE)" >&2; exit 1; }
+ws="$(dirname "$yo")/@CARPETA@.code-workspace"
+[[ -f $ws ]] || { echo "code: no encuentro $ws" >&2; exit 1; }
 
 # Los directorios no se abren aparte: todo se trabaja dentro del espacio de la prueba
 archivos=()

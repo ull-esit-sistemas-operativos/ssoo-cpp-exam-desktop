@@ -29,28 +29,24 @@ sudo ./preparar.sh alumno1 alumno2 ...
 
 Para quien prepara los puestos con sus propias herramientas, la release trae también
 `prueba-cpp.tar.gz`: la misma documentación y configuración, pero sin tocar los ajustes del
-usuario y con otro nombre de carpeta («prueba») para distinguirlo. Se descomprime en el
-home de la cuenta:
+usuario y con otro nombre de carpeta («prueba») para distinguirlo. Es una sola carpeta que
+se puede descomprimir donde se quiera, por ejemplo en el escritorio:
 
 ```bash
-tar -xzf prueba-cpp.tar.gz -C ~
+tar -xzf prueba-cpp.tar.gz -C ~/Escritorio
 ```
 
-y deja:
-
-| Ruta | Qué es |
+| En `prueba/` | Qué es |
 |---|---|
-| `~/prueba/` | el PDF, `cppreference/`, `man/` y `LEEME.html` |
-| `~/prueba/prueba.code-workspace` | espacio de trabajo con toda la configuración: IA desactivada, compilador, estándar, autoguardado, exclusiones de la documentación |
-| `~/.local/bin/code` | script que abre VS Code en ese espacio de trabajo |
+| el PDF, `cppreference/`, `man/`, `LEEME.html` | la documentación |
+| `prueba.code-workspace` | espacio de trabajo con toda la configuración: IA desactivada, compilador, estándar, autoguardado, exclusiones de la documentación |
+| `code` | script que abre VS Code en ese espacio de trabajo |
 
-El `.profile` de Ubuntu pone `~/.local/bin` en el `PATH` por delante de `/usr/bin` si la
-carpeta existe al iniciar sesión, así que tras volver a entrar `code` y `code main.cpp`
-abren siempre la prueba. El script añade `--disable-workspace-trust`,
-`--disable-telemetry`, `--disable-updates` y `--disable-experiments`, porque esos ajustes
-no se pueden fijar en un espacio de trabajo. Las órdenes que empiezan por `-`
-(`code --list-extensions`…) pasan tal cual al VS Code real. El lanzador de VS Code del
-menú de aplicaciones no pasa por el script.
+Se abre con `./code` desde la carpeta (o `./code main.cpp` para abrir también ese
+archivo). No hace falta tocar el `PATH`: el script busca el espacio de trabajo a su lado y
+añade `--disable-workspace-trust`, `--disable-telemetry`, `--disable-updates` y
+`--disable-experiments`, porque esos ajustes no se pueden fijar en un espacio de trabajo.
+Las órdenes que empiezan por `-` (`./code --list-extensions`…) pasan tal cual a VS Code.
 
 La extensión C/C++ (`ms-vscode.cpptools`) tiene que estar instalada aparte.
 

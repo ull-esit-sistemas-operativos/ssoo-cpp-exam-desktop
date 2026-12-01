@@ -63,8 +63,8 @@ jobs:
             echo "Descarga \`examen-cpp.tar.gz\`. Hace falta red al preparar (la extensión C/C++"
             echo "se descarga entonces). Instrucciones en \`LEEME.md\` dentro del paquete."
             echo
-            echo "Alternativa sin \`preparar.sh\`: \`prueba-cpp.tar.gz\`, que se descomprime en ~ con la"
-            echo "documentación, el espacio de trabajo y el script \`code\`. Instrucciones en el README."
+            echo "Alternativa sin \`preparar.sh\`: \`prueba-cpp.tar.gz\`, una carpeta con la documentación,"
+            echo "el espacio de trabajo y el script \`code\` que lo abre. Instrucciones en el README."
             echo
             echo '```'
             cat VERSION.txt
