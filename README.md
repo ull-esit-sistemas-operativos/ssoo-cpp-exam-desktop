@@ -48,7 +48,9 @@ añade `--disable-workspace-trust`, `--disable-telemetry`, `--disable-updates` y
 `--disable-experiments`, porque esos ajustes no se pueden fijar en un espacio de trabajo.
 Las órdenes que empiezan por `-` (`./code --list-extensions`…) pasan tal cual a VS Code.
 
-La extensión C/C++ (`ms-vscode.cpptools`) tiene que estar instalada aparte.
+Si la extensión C/C++ (`ms-vscode.cpptools`) no está instalada en la cuenta, el script la
+instala del Marketplace antes de abrir VS Code. Eso necesita red, así que hay que ejecutar
+`./code` una vez antes del examen; sin red avisa y abre VS Code sin la extensión.
 
 ## Construirlo
 

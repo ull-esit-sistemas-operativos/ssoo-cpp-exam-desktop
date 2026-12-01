@@ -4,7 +4,8 @@
 # Va dentro de la carpeta @CARPETA@/, junto a @CARPETA@.code-workspace, y se ejecuta
 # desde ella (./code) o con su ruta (~/@CARPETA@/code):
 #
-#   ./code                  abre el espacio de trabajo
+#   ./code                  abre el espacio de trabajo (e instala la extensión
+#                           C/C++ del Marketplace si falta)
 #   ./code archivo.cpp ...  abre el espacio de trabajo y esos archivos en él
 #   ./code --opción ...     cualquier otra orden (--version, --list-extensions...)
 #                           pasa tal cual a VS Code
@@ -30,6 +31,16 @@ fi
 
 ws="$(dirname "$yo")/@CARPETA@.code-workspace"
 [[ -f $ws ]] || { echo "code: no encuentro $ws" >&2; exit 1; }
+
+# Extensión C/C++: si no está, se instala del Marketplace (hace falta red, así que hay
+# que abrir la prueba una vez antes del examen). Si no se puede, VS Code se abre igual.
+if ! compgen -G "${VSCODE_EXTENSIONS:-$HOME/.vscode/extensions}/ms-vscode.cpptools-*" >/dev/null; then
+    echo "code: instalando la extensión C/C++ del Marketplace..." >&2
+    "$real" --install-extension ms-vscode.cpptools 2>&1 | grep -v -i -e deprecat -e trace-deprecation >&2 \
+        || true
+    compgen -G "${VSCODE_EXTENSIONS:-$HOME/.vscode/extensions}/ms-vscode.cpptools-*" >/dev/null \
+        || echo "code: no se ha podido instalar la extensión C/C++ (¿sin red?); se abre sin ella" >&2
+fi
 
 # Los directorios no se abren aparte: todo se trabaja dentro del espacio de la prueba
 archivos=()

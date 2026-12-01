@@ -8,8 +8,8 @@ Un generador, no una aplicación: `construir.py` produce `dist/examen-cpp.tar.gz
 paquete que los profesores descomprimen en las máquinas del examen para preparar las
 cuentas de los alumnos con `preparar.sh`. Como alternativa a `preparar.sh` genera también
 `prueba-cpp.tar.gz` (sección `[espacio]` de `config.toml`): una carpeta `prueba/` con la
-documentación, `prueba.code-workspace` y el script `code` que lo abre (`./code`). Las máquinas del
-examen son Ubuntu 24.04 **sin red** durante el examen: todo lo que el alumno usa tiene que
+documentación, `prueba.code-workspace` y el script `code` que lo abre (`./code`). Las
+máquinas del examen son Ubuntu 24.04 **sin red** durante el examen: todo lo que el alumno usa tiene que
 ir dentro del paquete, salvo la extensión C/C++, que `preparar.sh` descarga del
 Marketplace (hay red al preparar).
 
@@ -85,6 +85,10 @@ examen-cpp/
   saltándose a sí mismo (comparando `readlink -f`). Las órdenes que empiezan por `-` pasan
   tal cual, y los directorios de los argumentos se ignoran: todo se trabaja dentro del
   espacio de trabajo.
+- **El script `code` instala la extensión C/C++ del Marketplace si falta** (nada de
+  `.vsix` en el tar). Comprueba si existe `~/.vscode/extensions/ms-vscode.cpptools-*` en
+  vez de usar `--list-extensions`, que añade un segundo a cada arranque. Si la
+  instalación falla (sin red), avisa y abre VS Code igualmente.
 
 ## Comprobar un cambio
 
