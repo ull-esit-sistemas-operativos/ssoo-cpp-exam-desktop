@@ -1,0 +1,46 @@
+{
+    // Espacio de trabajo del examen. Va dentro de la carpeta examen/, junto a la
+    // documentación, y lo abre el script `code`.
+    "folders": [
+        { "path": "." }
+    ],
+    "settings": {
+        // --- IA desactivada ---
+        "chat.disableAIFeatures": true,
+        "chat.agent.enabled": false,
+        "C_Cpp.copilotHover": "disabled",
+
+        // --- Sin red: nada de recomendaciones ni pantallas de bienvenida ---
+        // (la confianza, la telemetría y las actualizaciones no se pueden fijar en un
+        // espacio de trabajo; las desactiva el script `code` al abrirlo)
+        "extensions.ignoreRecommendations": true,
+        "workbench.startupEditor": "none",
+        "workbench.tips.enabled": false,
+        "workbench.secondarySideBar.defaultVisibility": "hidden",
+
+        // --- C++ ---
+        "C_Cpp.default.compilerPath": "@COMPILADOR@",
+        "C_Cpp.default.cppStandard": "@ESTANDAR@",
+        "C_Cpp.default.cStandard": "c17",
+        "C_Cpp.default.intelliSenseMode": "linux-gcc-x64",
+        "C_Cpp.default.includePath": ["${workspaceFolder}/**"],
+
+        // --- Que no se pierda trabajo ---
+        "files.autoSave": "afterDelay",
+        "files.autoSaveDelay": 1000,
+
+        // --- La documentación no forma parte del código ---
+        "search.exclude": {
+            "cppreference/**": true,
+            "man/**": true
+        },
+        "files.watcherExclude": {
+            "**/cppreference/**": true,
+            "**/man/**": true
+        },
+        "C_Cpp.files.exclude": {
+            "**/cppreference": true,
+            "**/man": true
+        }
+    }
+}

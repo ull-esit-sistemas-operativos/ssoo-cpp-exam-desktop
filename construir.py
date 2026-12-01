@@ -11,6 +11,8 @@ Pasos (todas las descargas se guardan en la caché, así que repetir es rápido)
 4. cppreference: html-book oficial, sin el script de analítica.
 5. Empaqueta todo con preparar.sh en dist/<nombre>.tar.gz. La extensión C/C++ de
    VS Code no va en el paquete: preparar.sh la instala desde el Marketplace.
+6. Alternativa a preparar.sh: dist/<nombre>-docs.tar.gz (carpeta examen/ con la
+   documentación), el script `code` y el espacio de trabajo examen.code-workspace.
 
 Uso:  uv run construir [--apuntes DIR] [--refrescar]
 """
@@ -503,6 +505,33 @@ def empaquetar(dir_paquete: Path, salida: Path, nombre: str) -> Path:
     return archivo
 
 
+def construir_espacio(datos: Path, pdf: Path, valores: dict[str, str], salida: Path,
+                      nombre: str) -> list[Path]:
+    """Alternativa a preparar.sh: documentación, script `code` y espacio de trabajo.
+
+    `<nombre>-docs.tar.gz` lleva la carpeta examen/ con la documentación; el espacio de
+    trabajo se copia dentro de ella y el script `code` en el PATH, antes que VS Code.
+    """
+    with tempfile.TemporaryDirectory() as tmp:
+        examen = Path(tmp) / "examen"
+        examen.mkdir()
+        shutil.copy2(pdf, examen / pdf.name)
+        leeme = RAIZ / "plantilla" / "examen" / "LEEME.html"
+        (examen / leeme.name).write_text(sustituir(leeme.read_text(encoding="utf-8"), valores),
+                                         encoding="utf-8")
+        for doc in ("cppreference", "man"):
+            shutil.copytree(datos / "docs" / doc, examen / doc, symlinks=True)
+        hechos = [empaquetar(examen, salida, f"{nombre}-docs")]
+
+    for f in ("code", "examen.code-workspace"):
+        origen = RAIZ / "plantilla-espacio" / f
+        destino = salida / f
+        destino.write_text(sustituir(origen.read_text(encoding="utf-8"), valores), encoding="utf-8")
+        shutil.copymode(origen, destino)
+        hechos.append(destino)
+    return hechos
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", type=Path, default=RAIZ / "config.toml")
@@ -550,13 +579,16 @@ def main() -> None:
             f"cppreference: {cpp['version']}\n", encoding="utf-8")
 
         salida.mkdir(parents=True, exist_ok=True)
-        hecho = empaquetar(paquete, salida, nombre)
+        hechos = [empaquetar(paquete, salida, nombre)]
+        hechos += construir_espacio(datos, pdf, valores, salida, nombre)
 
     print()
     print(f"Apuntes @ {commit} · {man['paginas']} páginas del manual "
           f"({man['en_espanol']} en español) · cppreference {cpp['version']}")
-    print(f"  {hecho.relative_to(Path.cwd()) if hecho.is_relative_to(Path.cwd()) else hecho}"
-          f"  ({hecho.stat().st_size / 2**20:.0f} MB)")
+    for h in hechos:
+        tam = h.stat().st_size
+        ruta = h.relative_to(Path.cwd()) if h.is_relative_to(Path.cwd()) else h
+        print(f"  {ruta}  ({tam / 2**20:.0f} MB)" if tam > 2**20 else f"  {ruta}  ({tam / 2**10:.1f} kB)")
 
 
 if __name__ == "__main__":

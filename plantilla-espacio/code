@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Abre VS Code en el espacio de trabajo del examen.
+#
+# Se instala con el nombre `code` en un directorio del PATH que vaya antes que el de
+# VS Code (p. ej. /usr/local/bin o ~/.local/bin), así que `code`, `code main.cpp`
+# o el lanzador del menú abren siempre el examen con su configuración.
+#
+#   code                  abre el espacio de trabajo
+#   code archivo.cpp ...  abre el espacio de trabajo y esos archivos en él
+#   code --opción ...     cualquier otra orden (--version, --list-extensions...)
+#                         pasa tal cual al VS Code real
+#
+# Dónde busca el espacio de trabajo: $EXAMEN_WORKSPACE si está definida; si no,
+# examen.code-workspace en ~/Escritorio/examen, ~/Desktop/examen o ~/examen.
+
+set -euo pipefail
+
+# VS Code real: el primer `code` del PATH que no sea este script
+yo="$(readlink -f "${BASH_SOURCE[0]}")"
+real="${VSCODE_REAL:-}"
+if [[ -z $real ]]; then
+    IFS=: read -ra dirs <<< "$PATH"
+    for d in "${dirs[@]}" /usr/share/code/bin /usr/bin /snap/bin; do
+        c="$d/code"
+        if [[ -x $c && $(readlink -f "$c") != "$yo" ]]; then real=$c; break; fi
+    done
+fi
+[[ -n $real ]] || { echo "code: no encuentro VS Code instalado" >&2; exit 1; }
+
+# Órdenes de línea de comandos: no tocan el espacio de trabajo
+if [[ ${1:-} == -* ]]; then
+    exec "$real" "$@"
+fi
+
+ws="${EXAMEN_WORKSPACE:-}"
+if [[ -z $ws ]]; then
+    escritorio="$(xdg-user-dir DESKTOP 2>/dev/null || true)"
+    for d in "$escritorio" "$HOME/Escritorio" "$HOME/Desktop" "$HOME"; do
+        [[ -n $d && -f $d/examen/examen.code-workspace ]] && { ws=$d/examen/examen.code-workspace; break; }
+    done
+fi
+[[ -f ${ws:-} ]] || { echo "code: no encuentro examen.code-workspace (define EXAMEN_WORKSPACE)" >&2; exit 1; }
+
+# Los directorios no se abren aparte: todo se trabaja dentro del espacio del examen
+archivos=()
+for a in "$@"; do [[ -d $a ]] || archivos+=("$a"); done
+
+# Ajustes que un espacio de trabajo no puede fijar: confianza, telemetría,
+# actualizaciones y experimentos
+exec "$real" --disable-workspace-trust --disable-telemetry --disable-updates \
+     --disable-experiments "$ws" "${archivos[@]}"

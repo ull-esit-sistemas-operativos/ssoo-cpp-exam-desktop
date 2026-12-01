@@ -6,9 +6,11 @@ Guía para trabajar en este repositorio con Claude Code.
 
 Un generador, no una aplicación: `construir.py` produce `dist/examen-cpp.tar.gz`, el
 paquete que los profesores descomprimen en las máquinas del examen para preparar las
-cuentas de los alumnos con `preparar.sh`. Las máquinas del examen son Ubuntu 24.04 **sin
-red** durante el examen: todo lo que el alumno usa tiene que ir dentro del paquete, salvo
-la extensión C/C++, que `preparar.sh` descarga del Marketplace (hay red al preparar).
+cuentas de los alumnos con `preparar.sh`. Como alternativa a `preparar.sh` genera también
+`examen-cpp-docs.tar.gz`, el script `code` y `examen.code-workspace`. Las máquinas del
+examen son Ubuntu 24.04 **sin red** durante el examen: todo lo que el alumno usa tiene que
+ir dentro del paquete, salvo la extensión C/C++, que `preparar.sh` descarga del
+Marketplace (hay red al preparar).
 
 **Todo en español:** prosa, comentarios, mensajes de los scripts, nombres de funciones.
 
@@ -32,6 +34,8 @@ de openSUSE de cppreference. Para probar `preparar.sh` hace falta VS Code (`code
 - `plantilla/`: lo que acaba en el paquete. En los `.sh`, `.json`, `.html` y `.md` se
   sustituyen `@COMPILADOR@`, `@ESTANDAR@` y `@PDF@`. `preparar.sh` y `LEEME.md` se colocan
   en la raíz del paquete; el resto queda en `datos/plantilla/`.
+- `plantilla-espacio/`: el script `code` y `examen.code-workspace` de la alternativa, con
+  las mismas sustituciones. Van sueltos a `dist/`.
 - `.github/workflows/construir.yml`: construye en cada push y publica releases.
 
 Estructura del paquete generado:
@@ -69,6 +73,15 @@ examen-cpp/
 - **Sin arranque automático de VS Code**: lo pidió el profesor. Solo hay lanzadores en el
   menú de aplicaciones.
 - **Sin política del sistema** (`/etc/vscode/policy.json`): no se necesita.
+- **En el espacio de trabajo solo van ajustes de ámbito ventana o recurso.** Los de ámbito
+  aplicación o máquina (`security.workspace.trust.enabled`, `telemetry.telemetryLevel`,
+  `update.mode`, `extensions.autoUpdate`, `workbench.enableExperiments`…) VS Code los
+  ignora ahí; por eso el script `code` pasa `--disable-workspace-trust`,
+  `--disable-telemetry`, `--disable-updates` y `--disable-experiments`.
+- **El script `code` busca el VS Code real recorriendo el `PATH`** y saltándose a sí mismo
+  (comparando `readlink -f`), para poder instalarse con el mismo nombre delante de él.
+  Las órdenes que empiezan por `-` pasan tal cual, y los directorios de los argumentos se
+  ignoran: todo se trabaja dentro del espacio del examen.
 
 ## Comprobar un cambio
 
@@ -77,3 +90,6 @@ examen-cpp/
 2. Abre `datos/docs/man/index.html` del paquete y alguna página en los dos idiomas.
 3. Con VS Code instalado: crea una cuenta de prueba, ejecuta `sudo ./preparar.sh prueba`,
    comprueba `su - prueba -c 'code --list-extensions'`, y luego `--desinstalar`.
+4. Si tocas la alternativa: en una cuenta de prueba, descomprime `examen-cpp-docs.tar.gz`
+   en el escritorio, copia el espacio de trabajo y pon `code` en `~/.local/bin`; con Xvfb,
+   `code main.cpp` debe abrir el espacio sin preguntar por la confianza y con IntelliSense.

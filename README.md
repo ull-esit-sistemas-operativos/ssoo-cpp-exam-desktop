@@ -25,6 +25,31 @@ tar -xzf examen-cpp.tar.gz && cd examen-cpp
 sudo ./preparar.sh alumno1 alumno2 ...
 ```
 
+### Alternativa: espacio de trabajo y script `code`
+
+Para quien prepara los puestos con sus propias herramientas, la release trae también
+las piezas sueltas, con la misma configuración pero sin tocar los ajustes del usuario:
+
+| Archivo | Dónde va |
+|---|---|
+| `examen-cpp-docs.tar.gz` | se descomprime en el escritorio: crea `examen/` con el PDF, `cppreference/`, `man/` y `LEEME.html` |
+| `examen.code-workspace` | dentro de esa carpeta `examen/`. Lleva toda la configuración del examen (IA desactivada, compilador, estándar, autoguardado, exclusiones de la documentación) |
+| `code` | en un directorio del `PATH` que vaya antes que el de VS Code (`/usr/local/bin` o `~/.local/bin`) |
+
+```bash
+tar -xzf examen-cpp-docs.tar.gz -C ~/Escritorio
+cp examen.code-workspace ~/Escritorio/examen/
+install -m 755 code ~/.local/bin/code
+```
+
+`code`, `code main.cpp` o el lanzador del menú abren siempre el espacio de trabajo. El script
+busca `examen/examen.code-workspace` en el escritorio (o en `$EXAMEN_WORKSPACE`) y añade
+`--disable-workspace-trust`, `--disable-telemetry`, `--disable-updates` y
+`--disable-experiments`, porque esos ajustes no se pueden fijar en un espacio de trabajo.
+Las órdenes que empiezan por `-` (`code --list-extensions`…) pasan tal cual al VS Code real.
+
+La extensión C/C++ (`ms-vscode.cpptools`) tiene que estar instalada aparte.
+
 ## Construirlo
 
 Hace falta [uv](https://docs.astral.sh/uv/), `git`, `mandoc` y, solo si falla la descarga
@@ -50,6 +75,8 @@ Lo que hace, paso a paso:
 4. **cppreference:** el html-book oficial, sin el script de Google Analytics.
 5. **Empaquetado:** con `plantilla/` (incluye `preparar.sh`) en `dist/`. La extensión
    `ms-vscode.cpptools` no va en el paquete: `preparar.sh` la instala del Marketplace.
+6. **Alternativa:** `examen-cpp-docs.tar.gz` y, desde `plantilla-espacio/`, `code` y
+   `examen.code-workspace`.
 
 ## Configuración
 
