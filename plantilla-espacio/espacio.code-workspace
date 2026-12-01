@@ -1,5 +1,5 @@
 {
-    // Espacio de trabajo del examen. Va dentro de la carpeta examen/, junto a la
+    // Espacio de trabajo de la prueba. Está dentro de la carpeta @CARPETA@/, junto a la
     // documentación, y lo abre el script `code`.
     "folders": [
         { "path": "." }

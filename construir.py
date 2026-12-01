@@ -11,8 +11,8 @@ Pasos (todas las descargas se guardan en la caché, así que repetir es rápido)
 4. cppreference: html-book oficial, sin el script de analítica.
 5. Empaqueta todo con preparar.sh en dist/<nombre>.tar.gz. La extensión C/C++ de
    VS Code no va en el paquete: preparar.sh la instala desde el Marketplace.
-6. Alternativa a preparar.sh: dist/<nombre>-docs.tar.gz (carpeta examen/ con la
-   documentación), el script `code` y el espacio de trabajo examen.code-workspace.
+6. Alternativa a preparar.sh: dist/<paquete>.tar.gz de [espacio], que se descomprime en
+   ~ con la documentación, su espacio de trabajo y el script `code`.
 
 Uso:  uv run construir [--apuntes DIR] [--refrescar]
 """
@@ -492,7 +492,10 @@ def copiar_plantilla(origen: Path, destino: Path, valores: dict[str, str]) -> No
             shutil.copy2(f, d)
 
 
-def empaquetar(dir_paquete: Path, salida: Path, nombre: str) -> Path:
+def empaquetar(dir_paquete: Path, salida: Path, nombre: str,
+               contenido: list[str] | None = None) -> Path:
+    """Empaqueta dir_paquete como carpeta raíz del tar o, con `contenido`, esas
+    entradas de dir_paquete sin la carpeta que las contiene."""
     archivo = salida / f"{nombre}.tar.gz"
 
     def filtro(ti: tarfile.TarInfo) -> tarfile.TarInfo:
@@ -501,35 +504,44 @@ def empaquetar(dir_paquete: Path, salida: Path, nombre: str) -> Path:
         return ti
 
     with tarfile.open(archivo, "w:gz") as tar:
-        tar.add(dir_paquete, arcname=dir_paquete.name, filter=filtro)
+        if contenido is None:
+            tar.add(dir_paquete, arcname=dir_paquete.name, filter=filtro)
+        else:
+            for entrada in contenido:
+                tar.add(dir_paquete / entrada, arcname=entrada, filter=filtro)
     return archivo
 
 
 def construir_espacio(datos: Path, pdf: Path, valores: dict[str, str], salida: Path,
-                      nombre: str) -> list[Path]:
-    """Alternativa a preparar.sh: documentación, script `code` y espacio de trabajo.
+                      cfg: dict) -> Path:
+    """Alternativa a preparar.sh: un tar que se descomprime en ~ y deja
 
-    `<nombre>-docs.tar.gz` lleva la carpeta examen/ con la documentación; el espacio de
-    trabajo se copia dentro de ella y el script `code` en el PATH, antes que VS Code.
+    <carpeta>/                       PDF, LEEME.html, cppreference/, man/ y
+    <carpeta>/<carpeta>.code-workspace   el espacio de trabajo con la configuración
+    .local/bin/code                  el script que abre VS Code en ese espacio
     """
+    carpeta = cfg["carpeta"]
+    valores = {**valores, "CARPETA": carpeta}
+    plantilla = RAIZ / "plantilla-espacio"
     with tempfile.TemporaryDirectory() as tmp:
-        examen = Path(tmp) / "examen"
-        examen.mkdir()
-        shutil.copy2(pdf, examen / pdf.name)
+        raiz = Path(tmp)
+        dir_espacio = raiz / carpeta
+        dir_espacio.mkdir()
+        shutil.copy2(pdf, dir_espacio / pdf.name)
         leeme = RAIZ / "plantilla" / "examen" / "LEEME.html"
-        (examen / leeme.name).write_text(sustituir(leeme.read_text(encoding="utf-8"), valores),
-                                         encoding="utf-8")
+        (dir_espacio / leeme.name).write_text(sustituir(leeme.read_text(encoding="utf-8"), valores),
+                                              encoding="utf-8")
         for doc in ("cppreference", "man"):
-            shutil.copytree(datos / "docs" / doc, examen / doc, symlinks=True)
-        hechos = [empaquetar(examen, salida, f"{nombre}-docs")]
-
-    for f in ("code", "examen.code-workspace"):
-        origen = RAIZ / "plantilla-espacio" / f
-        destino = salida / f
-        destino.write_text(sustituir(origen.read_text(encoding="utf-8"), valores), encoding="utf-8")
-        shutil.copymode(origen, destino)
-        hechos.append(destino)
-    return hechos
+            shutil.copytree(datos / "docs" / doc, dir_espacio / doc, symlinks=True)
+        (dir_espacio / f"{carpeta}.code-workspace").write_text(
+            sustituir((plantilla / "espacio.code-workspace").read_text(encoding="utf-8"), valores),
+            encoding="utf-8")
+        script = raiz / ".local" / "bin" / "code"
+        script.parent.mkdir(parents=True)
+        script.write_text(sustituir((plantilla / "code").read_text(encoding="utf-8"), valores),
+                          encoding="utf-8")
+        script.chmod(0o755)
+        return empaquetar(raiz, salida, cfg["paquete"], contenido=[carpeta, ".local"])
 
 
 def main() -> None:
@@ -580,7 +592,7 @@ def main() -> None:
 
         salida.mkdir(parents=True, exist_ok=True)
         hechos = [empaquetar(paquete, salida, nombre)]
-        hechos += construir_espacio(datos, pdf, valores, salida, nombre)
+        hechos.append(construir_espacio(datos, pdf, valores, salida, cfg["espacio"]))
 
     print()
     print(f"Apuntes @ {commit} · {man['paginas']} páginas del manual "

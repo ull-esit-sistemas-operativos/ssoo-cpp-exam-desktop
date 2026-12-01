@@ -25,28 +25,32 @@ tar -xzf examen-cpp.tar.gz && cd examen-cpp
 sudo ./preparar.sh alumno1 alumno2 ...
 ```
 
-### Alternativa: espacio de trabajo y script `code`
+### Alternativa: `prueba-cpp.tar.gz`, con espacio de trabajo y script `code`
 
 Para quien prepara los puestos con sus propias herramientas, la release trae también
-las piezas sueltas, con la misma configuración pero sin tocar los ajustes del usuario:
-
-| Archivo | Dónde va |
-|---|---|
-| `examen-cpp-docs.tar.gz` | se descomprime en el escritorio: crea `examen/` con el PDF, `cppreference/`, `man/` y `LEEME.html` |
-| `examen.code-workspace` | dentro de esa carpeta `examen/`. Lleva toda la configuración del examen (IA desactivada, compilador, estándar, autoguardado, exclusiones de la documentación) |
-| `code` | en un directorio del `PATH` que vaya antes que el de VS Code (`/usr/local/bin` o `~/.local/bin`) |
+`prueba-cpp.tar.gz`: la misma documentación y configuración, pero sin tocar los ajustes del
+usuario y con otro nombre de carpeta («prueba») para distinguirlo. Se descomprime en el
+home de la cuenta:
 
 ```bash
-tar -xzf examen-cpp-docs.tar.gz -C ~/Escritorio
-cp examen.code-workspace ~/Escritorio/examen/
-install -m 755 code ~/.local/bin/code
+tar -xzf prueba-cpp.tar.gz -C ~
 ```
 
-`code`, `code main.cpp` o el lanzador del menú abren siempre el espacio de trabajo. El script
-busca `examen/examen.code-workspace` en el escritorio (o en `$EXAMEN_WORKSPACE`) y añade
-`--disable-workspace-trust`, `--disable-telemetry`, `--disable-updates` y
-`--disable-experiments`, porque esos ajustes no se pueden fijar en un espacio de trabajo.
-Las órdenes que empiezan por `-` (`code --list-extensions`…) pasan tal cual al VS Code real.
+y deja:
+
+| Ruta | Qué es |
+|---|---|
+| `~/prueba/` | el PDF, `cppreference/`, `man/` y `LEEME.html` |
+| `~/prueba/prueba.code-workspace` | espacio de trabajo con toda la configuración: IA desactivada, compilador, estándar, autoguardado, exclusiones de la documentación |
+| `~/.local/bin/code` | script que abre VS Code en ese espacio de trabajo |
+
+El `.profile` de Ubuntu pone `~/.local/bin` en el `PATH` por delante de `/usr/bin` si la
+carpeta existe al iniciar sesión, así que tras volver a entrar `code` y `code main.cpp`
+abren siempre la prueba. El script añade `--disable-workspace-trust`,
+`--disable-telemetry`, `--disable-updates` y `--disable-experiments`, porque esos ajustes
+no se pueden fijar en un espacio de trabajo. Las órdenes que empiezan por `-`
+(`code --list-extensions`…) pasan tal cual al VS Code real. El lanzador de VS Code del
+menú de aplicaciones no pasa por el script.
 
 La extensión C/C++ (`ms-vscode.cpptools`) tiene que estar instalada aparte.
 
@@ -75,8 +79,8 @@ Lo que hace, paso a paso:
 4. **cppreference:** el html-book oficial, sin el script de Google Analytics.
 5. **Empaquetado:** con `plantilla/` (incluye `preparar.sh`) en `dist/`. La extensión
    `ms-vscode.cpptools` no va en el paquete: `preparar.sh` la instala del Marketplace.
-6. **Alternativa:** `examen-cpp-docs.tar.gz` y, desde `plantilla-espacio/`, `code` y
-   `examen.code-workspace`.
+6. **Alternativa:** `prueba-cpp.tar.gz`, con la documentación y, desde
+   `plantilla-espacio/`, el espacio de trabajo y el script `code`.
 
 ## Configuración
 

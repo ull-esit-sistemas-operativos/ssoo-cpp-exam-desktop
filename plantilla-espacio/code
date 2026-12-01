@@ -1,17 +1,16 @@
 #!/usr/bin/env bash
-# Abre VS Code en el espacio de trabajo del examen.
+# Abre VS Code en el espacio de trabajo de la prueba.
 #
-# Se instala con el nombre `code` en un directorio del PATH que vaya antes que el de
-# VS Code (p. ej. /usr/local/bin o ~/.local/bin), así que `code`, `code main.cpp`
-# o el lanzador del menú abren siempre el examen con su configuración.
+# Va en ~/.local/bin (antes que VS Code en el PATH de Ubuntu), así que `code` y
+# `code main.cpp` abren siempre la prueba con su configuración.
 #
 #   code                  abre el espacio de trabajo
 #   code archivo.cpp ...  abre el espacio de trabajo y esos archivos en él
 #   code --opción ...     cualquier otra orden (--version, --list-extensions...)
 #                         pasa tal cual al VS Code real
 #
-# Dónde busca el espacio de trabajo: $EXAMEN_WORKSPACE si está definida; si no,
-# examen.code-workspace en ~/Escritorio/examen, ~/Desktop/examen o ~/examen.
+# Dónde busca el espacio de trabajo: $PRUEBA_WORKSPACE si está definida; si no,
+# @CARPETA@/@CARPETA@.code-workspace en ~, en ~/Escritorio o en ~/Desktop.
 
 set -euo pipefail
 
@@ -32,16 +31,17 @@ if [[ ${1:-} == -* ]]; then
     exec "$real" "$@"
 fi
 
-ws="${EXAMEN_WORKSPACE:-}"
+nombre=@CARPETA@
+ws="${PRUEBA_WORKSPACE:-}"
 if [[ -z $ws ]]; then
     escritorio="$(xdg-user-dir DESKTOP 2>/dev/null || true)"
-    for d in "$escritorio" "$HOME/Escritorio" "$HOME/Desktop" "$HOME"; do
-        [[ -n $d && -f $d/examen/examen.code-workspace ]] && { ws=$d/examen/examen.code-workspace; break; }
+    for d in "$HOME" "$escritorio" "$HOME/Escritorio" "$HOME/Desktop"; do
+        [[ -n $d && -f $d/$nombre/$nombre.code-workspace ]] && { ws=$d/$nombre/$nombre.code-workspace; break; }
     done
 fi
-[[ -f ${ws:-} ]] || { echo "code: no encuentro examen.code-workspace (define EXAMEN_WORKSPACE)" >&2; exit 1; }
+[[ -f ${ws:-} ]] || { echo "code: no encuentro $nombre.code-workspace (define PRUEBA_WORKSPACE)" >&2; exit 1; }
 
-# Los directorios no se abren aparte: todo se trabaja dentro del espacio del examen
+# Los directorios no se abren aparte: todo se trabaja dentro del espacio de la prueba
 archivos=()
 for a in "$@"; do [[ -d $a ]] || archivos+=("$a"); done
 

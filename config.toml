@@ -38,3 +38,10 @@ estandar = "c++23"
 
 [paquete]
 nombre = "examen-cpp"
+
+[espacio]
+# Alternativa a preparar.sh: un solo tar que se descomprime en ~ y deja la carpeta con
+# la documentación y su espacio de trabajo (~/<carpeta>/<carpeta>.code-workspace) y el
+# script `code` en ~/.local/bin. Otro nombre que «examen» para distinguirla.
+carpeta = "prueba"
+paquete = "prueba-cpp"
